@@ -460,7 +460,7 @@ export class AngularEditorService {
   }
 
   insertVideo(videoUrl: string) {
-    if (videoUrl.match('www.youtube.com') || videoUrl.match('youtu.be')) {
+    if (videoUrl.includes('youtube.com') || videoUrl.includes('youtu.be')) {
       this.insertYouTubeVideoTag(videoUrl);
     }
     if (videoUrl.match('vimeo.com')) {
@@ -468,13 +468,44 @@ export class AngularEditorService {
     }
   }
 
-  private insertYouTubeVideoTag(videoUrl: string): void {
-    // Support both formats: youtube.com/watch?v=ID and youtu.be/ID
-    let id: string;
-    if (videoUrl.includes('youtu.be/')) {
-      id = videoUrl.split('youtu.be/')[1].split('?')[0];
+  /**
+   * Extract the video ID from a YouTube URL.
+   *
+   * Supports watch URLs (including extra parameters such as
+   * `&ab_channel=...` added when copying a link), short `youtu.be/ID`
+   * URLs, and `/shorts/ID`, `/embed/ID`, `/live/ID` and `/v/ID` paths.
+   * Returns null when no valid ID can be found instead of throwing.
+   */
+  private extractYouTubeId(videoUrl: string): string | null {
+    let url: URL;
+    try {
+      url = new URL(videoUrl);
+    } catch {
+      try {
+        url = new URL(`https://${videoUrl}`);
+      } catch {
+        return null;
+      }
+    }
+
+    let id: string | null;
+    if (url.hostname === 'youtu.be') {
+      id = url.pathname.split('/').filter(Boolean)[0] ?? null;
     } else {
-      id = videoUrl.split('v=')[1].split('&')[0];
+      id = url.searchParams.get('v');
+      if (!id) {
+        const match = url.pathname.match(/^\/(?:shorts|embed|live|v)\/([^/]+)/);
+        id = match ? match[1] : null;
+      }
+    }
+
+    return id && /^[A-Za-z0-9_-]+$/.test(id) ? id : null;
+  }
+
+  private insertYouTubeVideoTag(videoUrl: string): void {
+    const id = this.extractYouTubeId(videoUrl);
+    if (!id) {
+      return;
     }
     const imageUrl = `https://img.youtube.com/vi/${id}/0.jpg`;
     const thumbnail = `

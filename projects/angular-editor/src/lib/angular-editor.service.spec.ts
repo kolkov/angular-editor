@@ -422,6 +422,54 @@ describe('AngularEditorService', () => {
       expect(callArg).toContain('img.youtube.com/vi/VIDEOID/0.jpg');
     });
 
+    it('should extract YouTube ID from URL with ab_channel parameter', () => {
+      const execMock = vi.fn().mockReturnValue(true);
+      Object.defineProperty(document, 'execCommand', { value: execMock, writable: true, configurable: true });
+
+      service.insertVideo('https://www.youtube.com/watch?v=dQw4w9WgXcQ&ab_channel=SomeChannel');
+
+      const callArg = execMock.mock.calls[0][2] as string;
+      expect(callArg).toContain('img.youtube.com/vi/dQw4w9WgXcQ/0.jpg');
+    });
+
+    it('should handle YouTube Shorts URL format', () => {
+      const execMock = vi.fn().mockReturnValue(true);
+      Object.defineProperty(document, 'execCommand', { value: execMock, writable: true, configurable: true });
+
+      service.insertVideo('https://www.youtube.com/shorts/dQw4w9WgXcQ?feature=share');
+
+      const callArg = execMock.mock.calls[0][2] as string;
+      expect(callArg).toContain('img.youtube.com/vi/dQw4w9WgXcQ/0.jpg');
+    });
+
+    it('should handle YouTube embed URL format', () => {
+      const execMock = vi.fn().mockReturnValue(true);
+      Object.defineProperty(document, 'execCommand', { value: execMock, writable: true, configurable: true });
+
+      service.insertVideo('https://www.youtube.com/embed/dQw4w9WgXcQ');
+
+      const callArg = execMock.mock.calls[0][2] as string;
+      expect(callArg).toContain('img.youtube.com/vi/dQw4w9WgXcQ/0.jpg');
+    });
+
+    it('should extract ID from youtu.be URL with extra parameters', () => {
+      const execMock = vi.fn().mockReturnValue(true);
+      Object.defineProperty(document, 'execCommand', { value: execMock, writable: true, configurable: true });
+
+      service.insertVideo('https://youtu.be/dQw4w9WgXcQ?si=abc123&t=42');
+
+      const callArg = execMock.mock.calls[0][2] as string;
+      expect(callArg).toContain('img.youtube.com/vi/dQw4w9WgXcQ/0.jpg');
+    });
+
+    it('should not throw or insert for a YouTube URL without a video ID', () => {
+      const execMock = vi.fn().mockReturnValue(true);
+      Object.defineProperty(document, 'execCommand', { value: execMock, writable: true, configurable: true });
+
+      expect(() => service.insertVideo('https://www.youtube.com/watch?ab_channel=SomeChannel')).not.toThrow();
+      expect(execMock).not.toHaveBeenCalled();
+    });
+
     it('should not call insertHTML for Vimeo (uses HTTP request)', () => {
       const execMock = vi.fn().mockReturnValue(true);
       Object.defineProperty(document, 'execCommand', { value: execMock, writable: true, configurable: true });
