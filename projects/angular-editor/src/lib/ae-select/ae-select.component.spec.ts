@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgClass } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, Input, NO_ERRORS_SCHEMA } from '@angular/core';
 
 import { AeSelectComponent, SelectOption } from './ae-select.component';
 import { By } from '@angular/platform-browser';
@@ -444,5 +444,71 @@ describe('AeSelectComponent', () => {
       const picker = fixture.debugElement.query(By.css('.ae-picker'));
       expect(picker.nativeElement.classList.contains('ae-expanded')).toBe(false);
     });
+  });
+});
+
+@Component({
+  template: '',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ReactiveSelectHostComponent {
+  readonly options = TEST_OPTIONS;
+  readonly control = new FormControl('value-a', { nonNullable: true });
+}
+
+describe('AeSelectComponent in an OnPush host', () => {
+  it('should update the displayed option when the form control changes programmatically', async () => {
+    await TestBed.configureTestingModule({
+      imports: [NgClass, ReactiveFormsModule],
+      declarations: [AeSelectComponent, ReactiveSelectHostComponent],
+    }).overrideTemplate(ReactiveSelectHostComponent,
+      '<ae-select [options]="options" [formControl]="control"></ae-select>'
+    ).compileComponents();
+
+    const fixture = TestBed.createComponent(ReactiveSelectHostComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const label = fixture.debugElement.query(By.css('.ae-picker-label'));
+    expect(label.nativeElement.textContent.trim()).toBe('Option A');
+
+    fixture.componentInstance.control.setValue('value-b');
+    await fixture.whenStable();
+    expect(fixture.debugElement.query(By.directive(AeSelectComponent)).componentInstance.value).toBe('value-b');
+
+    expect(label.nativeElement.textContent.trim()).toBe('Option B');
+    const selected = fixture.debugElement.query(By.css('.ae-picker-item.selected'));
+    expect(selected.nativeElement.textContent.trim()).toBe('Option B');
+  });
+});
+
+@Component({
+  template: '',
+  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class NgModelSelectHostComponent {
+  readonly options = TEST_OPTIONS;
+  @Input() selected = 'value-b';
+}
+
+describe('AeSelectComponent with NgModel in an OnPush host', () => {
+  it('should display the current model value before any user event', async () => {
+    await TestBed.configureTestingModule({
+      imports: [NgClass, FormsModule],
+      declarations: [AeSelectComponent, NgModelSelectHostComponent],
+    }).overrideTemplate(NgModelSelectHostComponent,
+      '<ae-select [options]="options" [ngModel]="selected"></ae-select>'
+    ).compileComponents();
+    const fixture = TestBed.createComponent(NgModelSelectHostComponent);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+
+    const label = fixture.debugElement.query(By.css('.ae-picker-label'));
+    expect(fixture.debugElement.query(By.directive(AeSelectComponent)).componentInstance.value).toBe('value-b');
+    expect(label.nativeElement.textContent.trim()).toBe('Option B');
+    fixture.componentRef.setInput('selected', 'value-c');
+    await fixture.whenStable();
+    expect(label.nativeElement.textContent.trim()).toBe('Option C');
   });
 });
