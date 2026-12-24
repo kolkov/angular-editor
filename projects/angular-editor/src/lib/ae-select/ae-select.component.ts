@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
@@ -62,6 +63,7 @@ export class AeSelectComponent implements OnInit, ControlValueAccessor {
 
   private elRef = inject(ElementRef);
   private r = inject(Renderer2);
+  private cdr = inject(ChangeDetectorRef);
 
   ngOnInit() {
     this.selectedOption = this.options[0];
@@ -117,6 +119,7 @@ export class AeSelectComponent implements OnInit, ControlValueAccessor {
       return;
     }
     this.setValue(value);
+    this.cdr.markForCheck();
   }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
