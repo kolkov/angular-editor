@@ -362,21 +362,36 @@ describe('AeSelectComponent', () => {
       expect(component.opened).toBe(false);
     });
 
-    it('should select option on Enter via _handleEnter', () => {
+    it('reopens at the committed option after cancelling a different highlight', () => {
+      component.writeValue('value-b');
+      component.handleKeyDown(new KeyboardEvent('keydown', { key: 'End' }));
+      expect(component.optionId).toBe(2);
+      component.handleKeyDown(new KeyboardEvent('keydown', { key: 'Escape' }));
+      component.toggleOpen(new MouseEvent('click'));
+      expect(component.optionId).toBe(1);
+      expect(component.value).toBe('value-b');
+    });
+
+    it.each(['Enter', ' '])('should apply the highlighted option once on %s', (key) => {
       component.optionId = 1;
       const onChangeSpy = vi.fn();
       component.registerOnChange(onChangeSpy);
 
-      // _handleEnter calls optionSelect with a mouse event — simulate that path
-      // KeyboardEvent does not have "buttons" property like MouseEvent
-      // _handleEnter passes the keyboard event to optionSelect which checks event.buttons !== 1
-      // So Enter alone won't trigger — that's correct behavior of optionSelect
-      // Instead test _handleEnter calls optionSelect correctly
-      const optionSelectSpy = vi.spyOn(component, 'optionSelect');
-      const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true });
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
       component.handleKeyDown(event);
 
-      expect(optionSelectSpy).toHaveBeenCalledWith(TEST_OPTIONS[1], expect.any(KeyboardEvent));
+      expect(onChangeSpy).toHaveBeenCalledExactlyOnceWith('value-b');
+      expect(component.opened).toBe(false);
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it('closes on Tab without trapping focus or changing the value', () => {
+      component.optionId = 1;
+      const event = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+      component.handleKeyDown(event);
+      expect(component.opened).toBe(false);
+      expect(component.value).toBe('value-a');
+      expect(event.defaultPrevented).toBe(false);
     });
 
     it('should not handle keys when dropdown is closed', () => {

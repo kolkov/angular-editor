@@ -9,6 +9,9 @@
 >
   <angular-editor-toolbar
     #editorToolbar
+    [attr.inert]="disabled ? '' : null"
+    [toolbarTabIndex]="tabIndex ?? 0"
+    (focusout)="onToolbarFocusOut($event)"
     [id]="id"
     [uploadUrl]="config.uploadUrl || ''"
     [upload]="$any(config.upload)"
@@ -47,6 +50,8 @@
       (focus)="onTextAreaFocus($event)"
       (blur)="onTextAreaBlur($event)"
       (click)="exec()"
+      (keydown.alt.f10)="onToolbarKey($event)"
+      (keydown.shift.tab)="onToolbarKey()"
       (keyup)="exec()"
       (mouseout)="onTextAreaMouseOut($event)"
       (paste)="onPaste($event)"

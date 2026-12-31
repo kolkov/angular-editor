@@ -1,19 +1,23 @@
 <span class="ae-picker" [ngClass]="{'ae-expanded':isOpen}">
-  <button [tabIndex]="-1" #labelButton tabindex="-1" type="button" role="button" class="ae-picker-label" (click)="toggleOpen($event);">{{label}}
-    <svg>
+  <button #labelButton tabindex="-1" type="button" role="combobox" class="ae-picker-label"
+          [attr.aria-label]="ariaLabel" [attr.aria-expanded]="isOpen" [attr.aria-controls]="listId"
+          [attr.aria-activedescendant]="isOpen && options[optionId] ? listId + '-' + optionId : null"
+          (blur)="close()" (click)="toggleOpen($event)">{{label}}
+    <svg aria-hidden="true">
       <use [attr.href]="'assets/ae-icons/icons.svg#sort'" [attr.xlink:href]="'assets/ae-icons/icons.svg#sort'"></use>
     </svg>
   </button>
-  <span class="ae-picker-options">
+  <span class="ae-picker-options" role="listbox" [id]="listId" [attr.aria-label]="ariaLabel">
     @for (item of options; track item.value; let i = $index) {
-      <span tabindex="-1" type="button" role="button" class="ae-picker-item"
+      <span role="option" class="ae-picker-item" [id]="listId + '-' + i"
+            [attr.aria-selected]="item.value === value"
             [ngClass]="{'selected': item.value === value, 'focused': i === optionId}"
             (mousedown)="optionSelect(item, $event)">
             {{item.label}}
       </span>
     }
     @if (!options.length) {
-      <span class="dropdown-item">No items for select</span>
+      <span class="dropdown-item" role="option" aria-disabled="true">No items for select</span>
     }
   </span>
 </span>

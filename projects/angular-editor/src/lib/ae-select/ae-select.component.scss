@@ -45,8 +45,9 @@ svg {
     background: linear-gradient(to right, var(--ae-picker-label-color, white), var(--ae-picker-label-color, white) 100%);
   }
 
-  &:focus {
-    outline: none;
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
   }
 
   &:hover {
@@ -115,6 +116,8 @@ svg {
     }
 
     &.focused {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
       background-color: var(--ae-picker-option-focused-bg-color, #fbf9b0);
     }
 
@@ -130,7 +133,6 @@ svg {
   z-index: 1;
 
   .ae-picker-label {
-    color: #ccc;
     z-index: 2;
 
     svg {

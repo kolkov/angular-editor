@@ -22,9 +22,9 @@
       transition: 0.2s ease;
     }
 
-    &:focus,
-    &.focus {
-      outline: 0;
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -2px;
     }
 
     &:disabled {
