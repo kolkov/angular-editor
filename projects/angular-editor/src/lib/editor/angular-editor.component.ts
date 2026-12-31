@@ -188,7 +188,13 @@ export class AngularEditorComponent implements OnInit, ControlValueAccessor, Aft
    * @param value
    */
   executeCommand(command: string, value?: string) {
+    const fromToolbar = this.editorToolbar.contains(this.doc.activeElement);
     this.focus();
+    const selection = this.editorService.savedSelection;
+    if (fromToolbar && this.modeVisual && selection &&
+        this.textArea.nativeElement.contains(selection.commonAncestorContainer)) {
+      this.editorService.restoreSelection();
+    }
     if (command === 'focus') {
       return;
     }
@@ -208,6 +214,14 @@ export class AngularEditorComponent implements OnInit, ControlValueAccessor, Aft
       }
     }
     this.exec();
+  }
+
+  protected onToolbarKey(shortcut?: Event) {
+    // WebKit clears the selection before blur when a button receives focus.
+    this.editorService.saveSelection();
+    if (shortcut) {
+      this.editorToolbar.focusToolbar(shortcut);
+    }
   }
 
   /**
@@ -239,21 +253,29 @@ export class AngularEditorComponent implements OnInit, ControlValueAccessor, Aft
    * blur event
    */
   onTextAreaBlur(event: FocusEvent) {
-    /**
-     * save selection if focussed out
-     */
-    this.editorService.executeInNextQueueIteration(this.editorService.saveSelection);
+    const toToolbar = this.editorToolbar.contains(event.relatedTarget);
+    if (toToolbar) {
+      this.editorService.saveSelection();
+    } else {
+      this.editorService.executeInNextQueueIteration(this.editorService.saveSelection);
+    }
 
     if (typeof this.onTouched === 'function') {
       (this.onTouched)();
     }
 
-    if (event.relatedTarget !== null) {
-      const parent = (event.relatedTarget as HTMLElement).parentElement;
-      if (!parent?.classList.contains('angular-editor-toolbar-set') && !parent?.classList.contains('ae-picker')) {
-        this.blurEvent.emit(event);
-        this.focused = false;
-      }
+    if (event.relatedTarget !== null && !toToolbar) {
+      this.blurEvent.emit(event);
+      this.focused = false;
+    }
+  }
+
+  protected onToolbarFocusOut(event: FocusEvent) {
+    const next = event.relatedTarget;
+    if (this.focused && next instanceof Node && !this.editorToolbar.contains(next) &&
+        !this.editorWrapper.nativeElement.contains(next)) {
+      this.blurEvent.emit(event);
+      this.focused = false;
     }
   }
 

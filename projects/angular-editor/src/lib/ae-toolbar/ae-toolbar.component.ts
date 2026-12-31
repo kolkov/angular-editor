@@ -1,4 +1,5 @@
 import {
+  afterEveryRender,
   Component,
   ElementRef,
   EventEmitter,
@@ -80,10 +81,87 @@ export class AeToolbarComponent {
   }
 
   @Input() hiddenButtons: string[][] = [];
+  @Input() toolbarTabIndex = 0;
 
   @Output() execute: EventEmitter<string> = new EventEmitter<string>();
 
   @ViewChild('fileInput', {static: false}) myInputFile!: ElementRef;
+
+  @ViewChild('toolbar') private toolbar?: ElementRef<HTMLElement>;
+  private tabStop?: HTMLButtonElement;
+  private readonly controls = 'button:is([aeButton], .ae-picker-label):enabled:not([hidden])';
+
+  constructor() {
+    // Hidden controls are removed by @if and HTML mode disables most buttons.
+    afterEveryRender(() => {
+      const toolbar = this.toolbar?.nativeElement;
+      if (!toolbar) {
+        this.tabStop = undefined;
+      } else if (!this.tabStop || this.tabStop.disabled || this.tabStop.hidden || !toolbar.contains(this.tabStop)) {
+        this.setTabStop(toolbar.querySelector<HTMLButtonElement>(this.controls));
+      } else if (this.tabStop.tabIndex !== this.toolbarTabIndex) {
+        this.tabStop.tabIndex = this.toolbarTabIndex;
+      }
+    });
+  }
+
+  private setTabStop(button: HTMLButtonElement | null) {
+    if (this.tabStop && this.tabStop !== button) {
+      this.tabStop.tabIndex = -1;
+    }
+    this.tabStop = button ?? undefined;
+    if (button) {
+      button.tabIndex = this.toolbarTabIndex;
+    }
+  }
+
+  protected rememberFocus(event: FocusEvent) {
+    const target = event.target as HTMLButtonElement;
+    if (target.matches(this.controls)) {
+      this.setTabStop(target);
+    }
+  }
+
+  focusToolbar(event: Event) {
+    if (this.tabStop && this.toolbar?.nativeElement.contains(this.tabStop)) {
+      event.preventDefault();
+      this.tabStop.focus();
+    }
+  }
+
+  contains(target: EventTarget | null): boolean {
+    return target instanceof Node && !!this.toolbar?.nativeElement.contains(target);
+  }
+
+  protected navigate(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    const target = event.target as HTMLButtonElement;
+    if (!target.matches(this.controls)) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.focus();
+      return;
+    }
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      return;
+    }
+    event.preventDefault();
+    const toolbar = event.currentTarget as HTMLElement;
+    const buttons = Array.from(toolbar.querySelectorAll<HTMLButtonElement>(this.controls));
+    if (event.key === 'Home' || event.key === 'End') {
+      buttons[event.key === 'Home' ? 0 : buttons.length - 1].focus();
+    } else {
+      const rtl = getComputedStyle(toolbar).direction === 'rtl';
+      const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+      const step = event.key === forward ? 1 : -1;
+      buttons[(buttons.indexOf(target) + step + buttons.length) % buttons.length].focus();
+    }
+  }
 
   public get isLinkButtonDisabled(): boolean {
     return this.htmlMode || !this.editorService.selectedText;
@@ -111,6 +189,7 @@ export class AeToolbarComponent {
     }
     const promptUrl = prompt('Insert URL link', url);
     if (promptUrl && promptUrl !== '' && promptUrl !== 'https://') {
+      this.focus();
       this.editorService.createLink(promptUrl);
     }
   }
@@ -129,11 +208,13 @@ export class AeToolbarComponent {
   }
 
   setFontName(fontName: string): void {
+    this.focus();
     this.editorService.setFontName(fontName);
     this.execute.emit('');
   }
 
   setFontSize(fontSize: string): void {
+    this.focus();
     this.editorService.setFontSize(fontSize);
     this.execute.emit('');
   }

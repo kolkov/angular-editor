@@ -180,6 +180,16 @@ or `@include` or `@use` in your project `styles.scss` file, and then override de
 }
 ```
 
+### Keyboard access
+
+Tab moves through the formatting toolbar as one stop. From the editing area, press
+Alt+F10 to return to the toolbar with the current text selected. Left and Right
+move between enabled controls. Home and End move to the first and last controls.
+Press Enter or Space to activate a button, or Escape to return to the editor.
+
+In an open picker, use Up and Down to highlight an option, then Enter or Space
+to apply it. Escape closes the picker without changing the selection.
+
 ### Custom buttons
 
 You can define your custom buttons with custom actions using executeCommandFn. It accepts commands from [execCommand](https://developer.mozilla.org/en-US/docs/Web/API/Document/execCommand).

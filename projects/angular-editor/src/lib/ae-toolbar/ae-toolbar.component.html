@@ -1,13 +1,14 @@
 @if (showToolbar) {
-  <div class="angular-editor-toolbar">
+  <div #toolbar class="angular-editor-toolbar" role="toolbar" aria-label="Text formatting" aria-keyshortcuts="Alt+F10"
+       (focusin)="rememberFocus($event)" (keydown)="navigate($event)">
     @if (!isButtonHidden('undo') || !isButtonHidden('redo')) {
       <div aeToolbarSet>
         @if (!isButtonHidden('undo')) {
-          <button aeButton title="Undo" iconName="undo" (click)="triggerCommand('undo')">
+          <button aeButton title="Undo" aria-label="Undo" iconName="undo" (click)="triggerCommand('undo')">
           </button>
         }
         @if (!isButtonHidden('redo')) {
-          <button aeButton title="Redo" iconName="redo" (click)="triggerCommand('redo')">
+          <button aeButton title="Redo" aria-label="Redo" iconName="redo" (click)="triggerCommand('redo')">
           </button>
         }
       </div>
@@ -15,33 +16,40 @@
     @if (!isButtonHidden('bold') || !isButtonHidden('italic') || !isButtonHidden('underline') || !isButtonHidden('strikeThrough') || !isButtonHidden('subscript') || !isButtonHidden('superscript')) {
       <div aeToolbarSet>
         @if (!isButtonHidden('bold')) {
-          <button [id]="'bold-'+id" aeButton title="Bold" iconName="bold" (click)="triggerCommand('bold')"
-                  [class.active]="editorService.isBold()" [disabled]="htmlMode">
+          <button [id]="'bold-'+id" aeButton title="Bold" aria-label="Bold" iconName="bold" (click)="triggerCommand('bold')"
+                  [class.active]="editorService.isBold()"
+                  [attr.aria-pressed]="editorService.isBold()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('italic')) {
-          <button [id]="'italic-'+id" aeButton iconName="italic" title="Italic" (click)="triggerCommand('italic')"
-                  [class.active]="editorService.isItalic()" [disabled]="htmlMode">
+          <button [id]="'italic-'+id" aeButton iconName="italic"
+                  title="Italic" aria-label="Italic" (click)="triggerCommand('italic')"
+                  [class.active]="editorService.isItalic()"
+                  [attr.aria-pressed]="editorService.isItalic()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('underline')) {
-          <button [id]="'underline-'+id" aeButton title="Underline" iconName="underline"
-                  (click)="triggerCommand('underline')" [class.active]="editorService.isUnderline()" [disabled]="htmlMode">
+          <button [id]="'underline-'+id" aeButton title="Underline" aria-label="Underline" iconName="underline"
+                  (click)="triggerCommand('underline')" [class.active]="editorService.isUnderline()"
+                  [attr.aria-pressed]="editorService.isUnderline()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('strikeThrough')) {
-          <button [id]="'strikeThrough-'+id" aeButton iconName="strikeThrough" title="Strikethrough"
-                  (click)="triggerCommand('strikeThrough')" [class.active]="editorService.isStrikeThrough()" [disabled]="htmlMode">
+          <button [id]="'strikeThrough-'+id" aeButton iconName="strikeThrough" title="Strikethrough" aria-label="Strikethrough"
+                  (click)="triggerCommand('strikeThrough')" [class.active]="editorService.isStrikeThrough()"
+                  [attr.aria-pressed]="editorService.isStrikeThrough()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('subscript')) {
-          <button [id]="'subscript-'+id" aeButton title="Subscript" iconName="subscript"
-                  (click)="triggerCommand('subscript')" [class.active]="editorService.isSubscript()" [disabled]="htmlMode">
+          <button [id]="'subscript-'+id" aeButton title="Subscript" aria-label="Subscript" iconName="subscript"
+                  (click)="triggerCommand('subscript')" [class.active]="editorService.isSubscript()"
+                  [attr.aria-pressed]="editorService.isSubscript()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('superscript')) {
-          <button [id]="'superscript-'+id" aeButton iconName="superscript" title="Superscript"
-                  (click)="triggerCommand('superscript')" [class.active]="editorService.isSuperscript()" [disabled]="htmlMode">
+          <button [id]="'superscript-'+id" aeButton iconName="superscript" title="Superscript" aria-label="Superscript"
+                  (click)="triggerCommand('superscript')" [class.active]="editorService.isSuperscript()"
+                  [attr.aria-pressed]="editorService.isSuperscript()" [disabled]="htmlMode">
           </button>
         }
       </div>
@@ -49,23 +57,27 @@
     @if (!isButtonHidden('justifyLeft') || !isButtonHidden('justifyCenter') || !isButtonHidden('justifyRight') || !isButtonHidden('justifyFull')) {
       <div aeToolbarSet>
         @if (!isButtonHidden('justifyLeft')) {
-          <button [id]="'justifyLeft-'+id" aeButton iconName="justifyLeft" title="Justify Left"
-                  (click)="triggerCommand('justifyLeft')" [class.active]="editorService.isJustifyLeft()" [disabled]="htmlMode">
+          <button [id]="'justifyLeft-'+id" aeButton iconName="justifyLeft" title="Justify Left" aria-label="Justify Left"
+                  (click)="triggerCommand('justifyLeft')" [class.active]="editorService.isJustifyLeft()"
+                  [attr.aria-pressed]="editorService.isJustifyLeft()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('justifyCenter')) {
-          <button [id]="'justifyCenter-'+id" aeButton iconName="justifyCenter" title="Justify Center"
-                  (click)="triggerCommand('justifyCenter')" [class.active]="editorService.isJustifyCenter()" [disabled]="htmlMode">
+          <button [id]="'justifyCenter-'+id" aeButton iconName="justifyCenter" title="Justify Center" aria-label="Justify Center"
+                  (click)="triggerCommand('justifyCenter')" [class.active]="editorService.isJustifyCenter()"
+                  [attr.aria-pressed]="editorService.isJustifyCenter()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('justifyRight')) {
-          <button [id]="'justifyRight-'+id" aeButton iconName="justifyRight" title="Justify Right"
-                  (click)="triggerCommand('justifyRight')" [class.active]="editorService.isJustifyRight()" [disabled]="htmlMode">
+          <button [id]="'justifyRight-'+id" aeButton iconName="justifyRight" title="Justify Right" aria-label="Justify Right"
+                  (click)="triggerCommand('justifyRight')" [class.active]="editorService.isJustifyRight()"
+                  [attr.aria-pressed]="editorService.isJustifyRight()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('justifyFull')) {
-          <button [id]="'justifyFull-'+id" aeButton iconName="justifyFull" title="Justify Full"
-                  (click)="triggerCommand('justifyFull')" [class.active]="editorService.isJustifyFull()" [disabled]="htmlMode">
+          <button [id]="'justifyFull-'+id" aeButton iconName="justifyFull" title="Justify Full" aria-label="Justify Full"
+                  (click)="triggerCommand('justifyFull')" [class.active]="editorService.isJustifyFull()"
+                  [attr.aria-pressed]="editorService.isJustifyFull()" [disabled]="htmlMode">
           </button>
         }
       </div>
@@ -73,13 +85,13 @@
     @if (!isButtonHidden('indent') || !isButtonHidden('outdent')) {
       <div aeToolbarSet>
         @if (!isButtonHidden('indent')) {
-          <button [id]="'indent-'+id" aeButton iconName="indent" title="Indent"
+          <button [id]="'indent-'+id" aeButton iconName="indent" title="Indent" aria-label="Indent"
                   (click)="triggerCommand('indent')"
                   [class.active]="editorService.isIndent()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('outdent')) {
-          <button [id]="'outdent-'+id" aeButton iconName="outdent" title="Outdent"
+          <button [id]="'outdent-'+id" aeButton iconName="outdent" title="Outdent" aria-label="Outdent"
                   (click)="triggerCommand('outdent')"
                   [disabled]="htmlMode">
           </button>
@@ -89,20 +101,23 @@
     @if (!isButtonHidden('insertUnorderedList') || !isButtonHidden('insertOrderedList')) {
       <div aeToolbarSet>
         @if (!isButtonHidden('insertUnorderedList')) {
-          <button [id]="'insertUnorderedList-'+id" aeButton iconName="unorderedList" title="Unordered List"
-                  (click)="triggerCommand('insertUnorderedList')" [class.active]="editorService.isUnorderedList()" [disabled]="htmlMode">
+          <button [id]="'insertUnorderedList-'+id" aeButton iconName="unorderedList"
+                  title="Unordered List" aria-label="Unordered List"
+                  (click)="triggerCommand('insertUnorderedList')" [class.active]="editorService.isUnorderedList()"
+                  [attr.aria-pressed]="editorService.isUnorderedList()" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('insertOrderedList')) {
-          <button [id]="'insertOrderedList-'+id" aeButton iconName="orderedList" title="Ordered List"
-                  (click)="triggerCommand('insertOrderedList')" [class.active]="editorService.isOrderedList()" [disabled]="htmlMode">
+          <button [id]="'insertOrderedList-'+id" aeButton iconName="orderedList" title="Ordered List" aria-label="Ordered List"
+                  (click)="triggerCommand('insertOrderedList')" [class.active]="editorService.isOrderedList()"
+                  [attr.aria-pressed]="editorService.isOrderedList()" [disabled]="htmlMode">
           </button>
         }
       </div>
     }
     @if (!isButtonHidden('heading')) {
       <div aeToolbarSet>
-        <ae-select class="select-heading" [options]="headings"
+        <ae-select class="select-heading" ariaLabel="Heading" [options]="headings"
                    [ngModel]="editorService.currentBlock()"
                    (ngModelChange)="triggerCommand($event)"
                    [disabled]="htmlMode"
@@ -111,7 +126,7 @@
     }
     @if (!isButtonHidden('fontName')) {
       <div aeToolbarSet>
-        <ae-select class="select-font" [options]="fonts"
+        <ae-select class="select-font" ariaLabel="Font family" [options]="fonts"
                    [ngModel]="editorService.currentFontName()"
                    (ngModelChange)="setFontName($event)"
                    [disabled]="htmlMode"
@@ -120,7 +135,7 @@
     }
     @if (!isButtonHidden('fontSize')) {
       <div aeToolbarSet>
-        <ae-select class="select-font-size" [options]="fontSizes"
+        <ae-select class="select-font-size" ariaLabel="Font size" [options]="fontSizes"
                    [ngModel]="editorService.currentFontSize()"
                    (ngModelChange)="setFontSize($event)"
                    [disabled]="htmlMode"
@@ -137,7 +152,7 @@
             #fgInput>
           <button [id]="'foregroundColorPicker-'+id" aeButton iconName="textColor"
                   (click)="focus(); fgInput.click()"
-                  title="Text Color"
+                  title="Text Color" aria-label="Text Color"
                   [disabled]="htmlMode">
           </button>
         }
@@ -148,7 +163,7 @@
             #bgInput>
           <button [id]="'backgroundColorPicker-'+id" aeButton iconName="backgroundColor"
                   (click)="focus(); bgInput.click()"
-                  title="Background Color"
+                  title="Background Color" aria-label="Background Color"
                   [disabled]="htmlMode">
           </button>
         }
@@ -156,7 +171,7 @@
     }
     @if (_customClasses && !isButtonHidden('customClasses')) {
       <div aeToolbarSet>
-        <ae-select class="select-custom-style" [options]="customClassList"
+        <ae-select class="select-custom-style" ariaLabel="Custom style" [options]="customClassList"
                    [ngModel]="editorService.currentCustomClassId()"
                    (ngModelChange)="setCustomClass($event)"
                    [disabled]="htmlMode"
@@ -167,12 +182,12 @@
       <div aeToolbarSet>
         @if (!isButtonHidden('link')) {
           <button [id]="'link-'+id" aeButton iconName="link" (click)="insertUrl()"
-                  title="Insert Link" [class.active]="editorService.isLink()" [disabled]="isLinkButtonDisabled">
+                  title="Insert Link" aria-label="Insert Link" [class.active]="editorService.isLink()" [disabled]="isLinkButtonDisabled">
           </button>
         }
         @if (!isButtonHidden('unlink')) {
           <button [id]="'unlink-'+id" aeButton iconName="unlink" (click)="triggerCommand('unlink')"
-                  title="Unlink" [disabled]="htmlMode || !editorService.isLinkSelected()">
+                  title="Unlink" aria-label="Unlink" [disabled]="htmlMode || !editorService.isLinkSelected()">
           </button>
         }
         @if (!isButtonHidden('insertImage')) {
@@ -182,17 +197,18 @@
             type="file" (change)="onFileChanged($event)"
             #fileInput>
           <button [id]="'insertImage-'+id" aeButton iconName="image" (click)="focus(); fileInput.click()"
-                  title="Insert Image"
+                  title="Insert Image" aria-label="Insert Image"
                   [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('insertVideo')) {
           <button [id]="'insertVideo-'+id" aeButton iconName="video"
-                  (click)="insertVideo()" title="Insert Video" [disabled]="htmlMode">
+                  (click)="insertVideo()" title="Insert Video" aria-label="Insert Video" [disabled]="htmlMode">
           </button>
         }
         @if (!isButtonHidden('insertHorizontalRule')) {
-          <button [id]="'insertHorizontalRule-'+id" aeButton iconName="horizontalLine" title="Horizontal Line"
+          <button [id]="'insertHorizontalRule-'+id" aeButton iconName="horizontalLine"
+                  title="Horizontal Line" aria-label="Horizontal Line"
                   (click)="triggerCommand('insertHorizontalRule')" [disabled]="htmlMode">
           </button>
         }
@@ -200,7 +216,8 @@
     }
     @if (!isButtonHidden('removeFormat')) {
       <div aeToolbarSet>
-        <button [id]="'clearFormatting-'+id" aeButton iconName="removeFormat" title="Clear Formatting"
+        <button [id]="'clearFormatting-'+id" aeButton iconName="removeFormat"
+                title="Clear Formatting" aria-label="Clear Formatting"
                 class="angular-editor-button"
                 (click)="triggerCommand('removeFormat')" [disabled]="htmlMode">
         </button>
@@ -208,8 +225,9 @@
     }
     @if (!isButtonHidden('toggleEditorMode')) {
       <div aeToolbarSet>
-        <button [id]="'toggleEditorMode-'+id" aeButton iconName="htmlCode" title="HTML Code"
+        <button [id]="'toggleEditorMode-'+id" aeButton iconName="htmlCode" title="HTML Code" aria-label="HTML Code"
                 [class.active]="htmlMode"
+                [attr.aria-pressed]="htmlMode"
                 (click)="triggerCommand('toggleEditorMode')">
         </button>
       </div>

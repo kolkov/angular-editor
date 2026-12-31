@@ -78,6 +78,111 @@ describe('AngularEditorComponent', () => {
     });
   });
 
+  describe('toolbar keyboard access', () => {
+    const press = (target: Element, key: string, altKey = false) => {
+      const event = new KeyboardEvent('keydown', { key, altKey, bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      fixture.detectChanges();
+      return event;
+    };
+
+    it('keeps a single tab stop and skips hidden and disabled buttons', () => {
+      fixture.componentRef.setInput('config', { ...angularEditorConfig, toolbarHiddenButtons: [['redo']] });
+      fixture.detectChanges();
+      const root: HTMLElement = fixture.nativeElement;
+      const undo = root.querySelector<HTMLButtonElement>('button[title="Undo"]')!;
+      const bold = root.querySelector<HTMLButtonElement>('button[title="Bold"]')!;
+      const tabStops = () => Array.from(root.querySelectorAll('button')).filter(b => b.tabIndex === 0);
+
+      expect(tabStops()).toEqual([undo]);
+      expect(bold.getAttribute('aria-pressed')).toBe('false');
+      for (const button of root.querySelectorAll('.angular-editor-toolbar button')) {
+        expect(button.getAttribute('aria-label')).toBeTruthy();
+      }
+      undo.focus();
+      press(undo, 'ArrowRight');
+      expect(document.activeElement).toBe(bold);
+      expect(tabStops()).toEqual([bold]);
+      press(bold, 'End');
+      const last = root.querySelector<HTMLButtonElement>('button[title="HTML Code"]')!;
+      expect(document.activeElement).toBe(last);
+      press(last, 'ArrowRight');
+      expect(document.activeElement).toBe(undo);
+      press(undo, 'ArrowLeft');
+      expect(document.activeElement).toBe(last);
+      press(last, 'Home');
+      expect(document.activeElement).toBe(undo);
+      const beforeLink = root.querySelector<HTMLButtonElement>('.select-custom-style button')!;
+      beforeLink.focus();
+      press(beforeLink, 'ArrowRight');
+      expect(document.activeElement).toBe(root.querySelector('button[title="Insert Image"]'));
+    });
+
+    it('moves from the editor to the toolbar and back without losing the selection', () => {
+      const editor: HTMLElement = component.textArea.nativeElement;
+      editor.textContent = 'keep this';
+      editor.focus();
+      const selection = document.getSelection()!;
+      selection.setBaseAndExtent(editor.firstChild!, 0, editor.firstChild!, 4);
+      expect(press(editor, 'F10', true).defaultPrevented).toBe(true);
+      const undo = fixture.nativeElement.querySelector('button[title="Undo"]');
+      expect(document.activeElement).toBe(undo);
+      selection.removeAllRanges();
+      press(undo, 'Escape');
+      expect(document.activeElement).toBe(editor);
+      expect(selection.toString()).toBe('keep');
+    });
+
+    it('respects a negative tab index and releases focus when leaving the toolbar', async () => {
+      fixture.componentRef.setInput('tabIndex', -1);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      expect(Array.from(root.querySelectorAll('button')).every(b => b.tabIndex === -1)).toBe(true);
+      const blur = vi.spyOn(component.blurEvent, 'emit');
+      const editor: HTMLElement = component.textArea.nativeElement;
+      editor.focus();
+      press(editor, 'F10', true);
+      const undo = root.querySelector<HTMLButtonElement>('button[title="Undo"]')!;
+      expect(document.activeElement).toBe(undo);
+      press(undo, 'ArrowRight');
+      expect(blur).not.toHaveBeenCalled();
+      const outside = document.createElement('button');
+      root.after(outside);
+      try {
+        outside.focus();
+        expect(blur).toHaveBeenCalledTimes(1);
+        expect(component.focused).toBe(false);
+      } finally {
+        outside.remove();
+      }
+    });
+
+    it('leaves Alt+F10 alone when there is no toolbar', () => {
+      fixture.componentRef.setInput('config', { ...angularEditorConfig, showToolbar: false });
+      fixture.detectChanges();
+      const editor: HTMLElement = component.textArea.nativeElement;
+      editor.focus();
+      expect(press(editor, 'F10', true).defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(editor);
+    });
+
+    it('lets the picker consume Escape before returning to the editor', () => {
+      const heading = fixture.nativeElement.querySelector('.select-heading button');
+      heading.focus();
+      heading.click();
+      press(heading, 'Home');
+      press(heading, 'ArrowDown');
+      const option = document.getElementById(heading.getAttribute('aria-activedescendant'));
+      expect(option?.textContent?.trim()).toBe('Heading 2');
+      press(heading, 'Escape');
+      expect(heading.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(heading);
+      press(heading, 'Escape');
+      expect(document.activeElement).toBe(component.textArea.nativeElement);
+    });
+  });
+
   // ==========================================================================
   // ControlValueAccessor
   // ==========================================================================

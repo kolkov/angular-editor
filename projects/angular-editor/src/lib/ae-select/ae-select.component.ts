@@ -15,6 +15,8 @@ import {
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {isDefined} from '../utils';
 
+let nextListId = 0;
+
 export interface SelectOption {
   label: string;
   value: string;
@@ -36,6 +38,8 @@ export interface SelectOption {
 })
 export class AeSelectComponent implements OnInit, ControlValueAccessor {
   @Input() options: SelectOption[] = [];
+  @Input() ariaLabel = 'Select';
+  readonly listId = 'ae-picker-' + nextListId++;
   // eslint-disable-next-line @angular-eslint/no-input-rename
   @Input('hidden') isHidden: boolean = false;
 
@@ -74,9 +78,8 @@ export class AeSelectComponent implements OnInit, ControlValueAccessor {
     this.hidden = 'none';
   }
 
-  optionSelect(option: SelectOption, event: MouseEvent) {
-    //console.log(event.button, event.buttons);
-    if (event.buttons !== 1) {
+  optionSelect(option: SelectOption, event: MouseEvent | KeyboardEvent) {
+    if (this.disabled || !option || ('buttons' in event && event.buttons !== 1)) {
       return;
     }
     event.preventDefault();
@@ -89,11 +92,15 @@ export class AeSelectComponent implements OnInit, ControlValueAccessor {
   }
 
   toggleOpen(event: MouseEvent) {
-    // event.stopPropagation();
     if (this.disabled) {
       return;
     }
-    this.opened = !this.opened;
+    if (this.opened) {
+      this.close();
+    } else {
+      this.optionId = Math.max(0, this.options.findIndex(item => item.value === this.selectedOption?.value));
+      this.opened = true;
+    }
   }
 
   @HostListener('document:click', ['$event'])
@@ -156,71 +163,46 @@ export class AeSelectComponent implements OnInit, ControlValueAccessor {
   }
 
   @HostListener('keydown', ['$event'])
-  handleKeyDown($event: KeyboardEvent) {
-    if (!this.opened) {
+  handleKeyDown(event: KeyboardEvent) {
+    if (!this.opened || this.disabled || event.altKey || event.ctrlKey || event.metaKey) {
       return;
     }
-    // console.log($event.key);
-    // if (KeyCode[$event.key]) {
-    switch ($event.key) {
+    switch (event.key) {
       case 'ArrowDown':
-        this._handleArrowDown($event);
+        if (this.optionId < this.options.length - 1) {
+          this.optionId++;
+        }
         break;
       case 'ArrowUp':
-        this._handleArrowUp($event);
+        if (this.optionId > 0) {
+          this.optionId--;
+        }
         break;
-      case 'Space':
-        this._handleSpace($event);
+      case 'Home':
+        this.optionId = 0;
         break;
+      case 'End':
+        this.optionId = Math.max(0, this.options.length - 1);
+        break;
+      case ' ':
       case 'Enter':
-        this._handleEnter($event);
-        break;
+        this.optionSelect(this.options[this.optionId], event);
+        return;
       case 'Tab':
-        this._handleTab($event);
-        break;
+        this.close();
+        return;
       case 'Escape':
         this.close();
-        $event.preventDefault();
         break;
-      case 'Backspace':
-        this._handleBackspace();
-        break;
+      default:
+        return;
     }
-    // } else if ($event.key && $event.key.length === 1) {
-    // this._keyPress$.next($event.key.toLocaleLowerCase());
-    // }
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  _handleArrowDown($event: any) {
-    if (this.optionId < this.options.length - 1) {
-      this.optionId++;
+    event.preventDefault();
+    event.stopPropagation();
+    // Focus stays on the combobox, so the browser won't scroll the option for us.
+    if (this.opened) {
+      const list = this.elRef.nativeElement.querySelector('.ae-picker-options');
+      list.children[this.optionId]?.scrollIntoView?.({block: 'nearest'});
     }
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  _handleArrowUp($event: any) {
-    if (this.optionId >= 1) {
-      this.optionId--;
-    }
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  _handleSpace($event: any) {
-
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  _handleEnter($event: any) {
-    this.optionSelect(this.options[this.optionId], $event);
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  _handleTab($event: any) {
-
-  }
-
-  _handleBackspace() {
-
   }
 }
