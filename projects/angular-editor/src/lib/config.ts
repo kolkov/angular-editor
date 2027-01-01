@@ -137,6 +137,7 @@ export interface AngularEditorConfig {
   textDirection?: 'ltr' | 'rtl' | 'auto';
   outputFormat?: 'html' | 'markdown';
   pasteMarkdown?: boolean;
+  indentOnTab?: boolean;
 }
 
 export interface MarkdownConverter {
@@ -173,6 +174,7 @@ export const angularEditorConfig: AngularEditorConfig = {
   uploadWithCredentials: false,
   sanitize: true,
   toolbarPosition: 'top',
+  indentOnTab: false,
   outline: true,
   /*toolbarHiddenButtons: [
     ['bold', 'italic', 'underline', 'strikeThrough', 'superscript', 'subscript'],

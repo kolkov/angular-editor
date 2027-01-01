@@ -306,6 +306,15 @@ export class AngularEditorComponent implements OnInit, ControlValueAccessor, Aft
     this.changed = true;
   }
 
+  onTextAreaKeydown(event: KeyboardEvent): void {
+    if (!this.config.indentOnTab || this.disabled || this.config.editable === false || event.key !== 'Tab') {
+      return;
+    }
+
+    event.preventDefault();
+    this.executeCommand(event.shiftKey ? 'outdent' : 'indent');
+  }
+
   /**
    * Set the function to be called
    * when the control receives a change event.

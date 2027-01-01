@@ -91,6 +91,40 @@ describe('AngularEditorComponent', () => {
       expect(fn).toHaveBeenCalled();
     });
 
+    describe('Tab indentation', () => {
+      it('should indent when Tab is pressed and indentOnTab is enabled', () => {
+        component.config = { ...angularEditorConfig, indentOnTab: true };
+        const executeCommand = vi.spyOn(component, 'executeCommand');
+        const event = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+
+        component.onTextAreaKeydown(event);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(executeCommand).toHaveBeenCalledWith('indent');
+      });
+
+      it('should outdent when Shift+Tab is pressed and indentOnTab is enabled', () => {
+        component.config = { ...angularEditorConfig, indentOnTab: true };
+        const executeCommand = vi.spyOn(component, 'executeCommand');
+        const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, cancelable: true });
+
+        component.onTextAreaKeydown(event);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(executeCommand).toHaveBeenCalledWith('outdent');
+      });
+
+      it('should preserve normal Tab behavior unless indentOnTab is enabled', () => {
+        const executeCommand = vi.spyOn(component, 'executeCommand');
+        const event = new KeyboardEvent('keydown', { key: 'Tab', cancelable: true });
+
+        component.onTextAreaKeydown(event);
+
+        expect(event.defaultPrevented).toBe(false);
+        expect(executeCommand).not.toHaveBeenCalled();
+      });
+    });
+
     it('should register onTouched callback', () => {
       const fn = vi.fn();
       component.registerOnTouched(fn);
