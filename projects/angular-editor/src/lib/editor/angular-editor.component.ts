@@ -306,6 +306,12 @@ export class AngularEditorComponent implements OnInit, ControlValueAccessor, Aft
     this.changed = true;
   }
 
+  onTextAreaMouseDown(event: MouseEvent): void {
+    if (this.config.stopPropagationOnEditorMouseDown) {
+      event.stopPropagation();
+    }
+  }
+
   /**
    * Set the function to be called
    * when the control receives a change event.
