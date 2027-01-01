@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -181,6 +182,15 @@ describe('AeSelectComponent', () => {
     it('should set selectedOption to matching option', () => {
       component.setValue('value-b');
       expect(component.selectedOption).toBe(TEST_OPTIONS[1]);
+    });
+
+    it('should mark the component for checking when the selected option changes', () => {
+      const changeDetectorRef = (component as unknown as { cdr: ChangeDetectorRef }).cdr;
+      const markForCheck = vi.spyOn(changeDetectorRef, 'markForCheck');
+
+      component.writeValue('value-b');
+
+      expect(markForCheck).toHaveBeenCalled();
     });
 
     it('should set optionId to the index of the found option', () => {

@@ -1,5 +1,6 @@
 import {
   Component,
+  ChangeDetectorRef,
   ElementRef,
   EventEmitter,
   forwardRef,
@@ -62,6 +63,7 @@ export class AeSelectComponent implements OnInit, ControlValueAccessor {
 
   private elRef = inject(ElementRef);
   private r = inject(Renderer2);
+  private cdr = inject(ChangeDetectorRef);
 
   ngOnInit() {
     this.selectedOption = this.options[0];
@@ -129,6 +131,7 @@ export class AeSelectComponent implements OnInit, ControlValueAccessor {
     if (selectedEl) {
       this.selectedOption = selectedEl;
       this.optionId = index;
+      this.cdr.markForCheck();
     }
   }
 
