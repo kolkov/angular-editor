@@ -156,6 +156,77 @@ describe('AngularEditorService', () => {
   });
 
   // ==========================================================================
+  // unlink
+  // ==========================================================================
+
+  describe('unlink', () => {
+    let selectedText: string | undefined;
+
+    // Does what browsers do: nothing without a selected text
+    function mockUnlink(): ReturnType<typeof vi.fn> {
+      const mock = mockExecCommand();
+      mock.mockImplementation(() => {
+        selectedText = document.getSelection()?.toString();
+        const link = testContainer.querySelector('a');
+        if (selectedText && link) {
+          link.replaceWith(...Array.from(link.childNodes));
+        }
+        return true;
+      });
+      return mock;
+    }
+
+    beforeEach(() => {
+      selectedText = undefined;
+      testContainer.innerHTML = 'before <a href="https://example.com">my <b>link</b></a> after';
+    });
+
+    it('should remove the whole link when the cursor is inside of it', () => {
+      const execMock = mockUnlink();
+      const text = testContainer.querySelector('b')!.firstChild!;
+      document.getSelection()!.collapse(text, 2);
+
+      service.executeCommand('unlink');
+
+      expect(execMock).toHaveBeenCalledWith('unlink', false, undefined);
+      expect(testContainer.innerHTML).toBe('before my <b>link</b> after');
+    });
+
+    it('should put the cursor back', () => {
+      mockUnlink();
+      const text = testContainer.querySelector('b')!.firstChild!;
+      const sel = document.getSelection()!;
+      sel.collapse(text, 2);
+
+      service.executeCommand('unlink');
+
+      expect(sel.isCollapsed).toBe(true);
+      expect(sel.anchorNode).toBe(text);
+      expect(sel.anchorOffset).toBe(2);
+    });
+
+    it('should not extend an existing selection', () => {
+      mockUnlink();
+      const text = testContainer.querySelector('b')!.firstChild!;
+      document.getSelection()!.setBaseAndExtent(text, 0, text, 2);
+
+      service.executeCommand('unlink');
+
+      expect(selectedText).toBe('li');
+    });
+
+    it('should not select anything when the cursor is outside of a link', () => {
+      mockUnlink();
+      document.getSelection()!.collapse(testContainer.firstChild, 2);
+
+      service.executeCommand('unlink');
+
+      expect(selectedText).toBe('');
+      expect(testContainer.querySelector('a')).not.toBeNull();
+    });
+  });
+
+  // ==========================================================================
   // createLink
   // ==========================================================================
 

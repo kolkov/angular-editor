@@ -62,7 +62,37 @@ export class AngularEditorService {
       this.doc.execCommand('formatBlock', false, command);
       return;
     }
+    if (command === 'unlink') {
+      this.unlink();
+      return;
+    }
     this.doc.execCommand(command, false, value);
+  }
+
+  /**
+   * Remove link
+   *
+   * The browser ignores `unlink` without a selected text, so when there is only a cursor
+   * inside the link, the whole link gets selected first
+   */
+  private unlink() {
+    const sel: Selection | null = this.doc.getSelection();
+    const node = sel?.isCollapsed ? sel.anchorNode : null;
+    const link = (node instanceof Element ? node : node?.parentElement)?.closest('a');
+
+    if (!sel || !node || !link) {
+      this.doc.execCommand('unlink', false, undefined);
+      return;
+    }
+
+    const offset = sel.anchorOffset;
+    sel.selectAllChildren(link);
+    this.doc.execCommand('unlink', false, undefined);
+    if (node.isConnected) {
+      sel.collapse(node, offset);
+    } else {
+      sel.collapseToEnd();
+    }
   }
 
   /**
