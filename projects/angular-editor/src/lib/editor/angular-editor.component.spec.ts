@@ -240,6 +240,27 @@ describe('AngularEditorComponent', () => {
   // getFonts
   // ==========================================================================
 
+  describe('editor mouse down propagation', () => {
+    it('should stop mouse down propagation when configured', () => {
+      component.config = { ...angularEditorConfig, stopPropagationOnEditorMouseDown: true };
+      const event = new MouseEvent('mousedown');
+      const stopPropagation = vi.spyOn(event, 'stopPropagation');
+
+      component.onTextAreaMouseDown(event);
+
+      expect(stopPropagation).toHaveBeenCalled();
+    });
+
+    it('should preserve mouse down propagation by default', () => {
+      const event = new MouseEvent('mousedown');
+      const stopPropagation = vi.spyOn(event, 'stopPropagation');
+
+      component.onTextAreaMouseDown(event);
+
+      expect(stopPropagation).not.toHaveBeenCalled();
+    });
+  });
+
   describe('getFonts', () => {
     it('should return fonts from config', () => {
       // Use isolated config to avoid mutating the shared angularEditorConfig singleton

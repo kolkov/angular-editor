@@ -258,6 +258,7 @@ The first argument of this method is aCommandName and the second argument is aVa
 | enableToolbar  | `bolean` | `true` | no | Set toolbar enabled or not |
 | showToolbar  | `bolean` | `true` | no | Set toolbar visible or not |
 | toolbarPosition  | `string` | `top` | no | Set toolbar position top or bottom |
+| stopPropagationOnEditorMouseDown  | `boolean` | `false` | no | Prevent editor mouse down events from starting parent drag interactions |
 | placeholder  | `string` | `-` | no | Set placeholder text |
 | defaultParagraphSeparator  | `string` | `-` | no | Set default paragraph separator such as `p` |
 | defaultFontName  | `string` | `-` | no | Set default font such as `Comic Sans MS` |
