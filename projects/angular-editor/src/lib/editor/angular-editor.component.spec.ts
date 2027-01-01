@@ -266,6 +266,17 @@ describe('AngularEditorComponent', () => {
       expect(fonts[0].label).toBe('Times New Roman');
       expect(fonts[0].value).toBe('Times New Roman');
     });
+
+    it('should reuse mapped options until the configured fonts change', () => {
+      component.config = { ...angularEditorConfig, fonts: [{ name: 'Arial', class: 'arial' }] };
+      const fonts = component.getFonts();
+
+      expect(component.getFonts()).toBe(fonts);
+
+      component.config = { ...angularEditorConfig, fonts: [{ name: 'Calibri', class: 'calibri' }] };
+      expect(component.getFonts()).not.toBe(fonts);
+      expect(component.getFonts()[0].label).toBe('Calibri');
+    });
   });
 
   // ==========================================================================
