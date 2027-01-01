@@ -25,7 +25,8 @@ import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 import {AeToolbarComponent} from '../ae-toolbar/ae-toolbar.component';
 import {AngularEditorService} from '../angular-editor.service';
 import {AE_SANITIZER, AE_MARKDOWN_CONVERTER, AngularEditorConfig, angularEditorConfig} from '../config';
-import type {MarkdownConverter} from '../config';
+import type {Font, MarkdownConverter} from '../config';
+import type {SelectOption} from '../ae-select/ae-select.component';
 import {isDefined} from '../utils';
 
 @Component({
@@ -63,6 +64,9 @@ export class AngularEditorComponent implements OnInit, ControlValueAccessor, Aft
   @Input() id = '';
 
   @Input() config: AngularEditorConfig = angularEditorConfig;
+
+  private fontOptionsSource: Font[] | null = null;
+  private fontOptions: SelectOption[] = [];
 
   private pendingValue: string | undefined;
   private viewInitialized = false;
@@ -502,11 +506,13 @@ export class AngularEditorComponent implements OnInit, ControlValueAccessor, Aft
     }
   }
 
-  getFonts() {
-    const fonts = this.config.fonts ? this.config.fonts : (angularEditorConfig.fonts ?? []);
-    return fonts.map(x => {
-      return {label: x.name, value: x.name};
-    });
+  getFonts(): SelectOption[] {
+    const fonts = this.config.fonts ?? angularEditorConfig.fonts ?? [];
+    if (fonts !== this.fontOptionsSource) {
+      this.fontOptionsSource = fonts;
+      this.fontOptions = fonts.map(font => ({label: font.name, value: font.name}));
+    }
+    return this.fontOptions;
   }
 
   getCustomTags() {
