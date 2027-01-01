@@ -12,7 +12,7 @@ import { AeToolbarSetComponent } from './ae-toolbar-set/ae-toolbar-set.component
     CommonModule, FormsModule, ReactiveFormsModule
   ],
   declarations: [AngularEditorComponent, AeToolbarComponent, AeSelectComponent, AeButtonComponent, AeToolbarSetComponent],
-  exports: [AngularEditorComponent, AeToolbarComponent, AeButtonComponent, AeToolbarSetComponent]
+  exports: [AngularEditorComponent, AeToolbarComponent, AeSelectComponent, AeButtonComponent, AeToolbarSetComponent]
 })
 export class AngularEditorModule {
 }
